@@ -1,0 +1,68 @@
+/* Tabel labels */
+.crud-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.crud-table th, .crud-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 16px;
+}
+
+.crud-table th {
+    background: #f4f4f4;
+    font-weight: bold;
+}
+
+/* Editable teks */
+.editable {
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.editable:hover {
+    background: #f0f0f0;
+}
+
+/* Warna label */
+.label-color {
+    width: 40px;
+    height: 30px;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* Tombol */
+.btn-edit, .btn-delete, .btn-save {
+    cursor: pointer;
+    padding: 6px 12px;
+    margin: 2px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-edit { background: #3498db; color: white; }
+.btn-delete { background: #e74c3c; color: white; }
+.btn-save { background: #2ecc71; color: white; }
+
+.btn-edit:hover { background: #2980b9; }
+.btn-delete:hover { background: #c0392b; }
+.btn-save:hover { background: #27ae60; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .crud-table th, .crud-table td {
+        font-size: 14px;
+        padding: 10px;
+    }
+}

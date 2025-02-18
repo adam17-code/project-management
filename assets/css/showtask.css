@@ -1,0 +1,206 @@
+/* CSS Variables */
+:root {
+    --primary-color: #2C3E50;
+    --primary-light: #34495E;
+    --primary-dark: #243342;
+    --accent-color: #3498DB;
+    --white: #ffffff;
+    --gray-50: #f9fafb;
+    --gray-100: #f4f4f4;
+    --gray-200: #e5e7eb;
+    --gray-700: #374151;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    --transition: all 0.3s ease;
+}
+
+/* Global Styles */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-700);
+    margin: 0;
+    padding: 0;
+}
+
+.content {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: var(--white);
+    box-shadow: var(--shadow-md);
+    border-radius: 8px;
+}
+
+/* Task Details */
+h2 {
+    color: var(--primary-color);
+}
+
+p {
+    margin-bottom: 10px;
+}
+
+strong {
+    color: var(--primary-light);
+}
+
+/* Edit Form */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--gray-200);
+    border-radius: 5px;
+    transition: var(--transition);
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--accent-color);
+    outline: none;
+}
+
+/* Buttons */
+button {
+    background-color: var(--accent-color);
+    color: var(--white);
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+button:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Comments */
+.comment-section {
+    margin-top: 20px;
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+}
+
+.comment-list li {
+    padding: 10px;
+    background-color: var(--gray-100);
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+/* Attachments Styling */
+.attachments {
+    margin-top: 15px;
+}
+
+.attachments ul {
+    list-style: none;
+    padding: 0;
+}
+
+.attachments li {
+    margin-bottom: 10px;
+    background-color: var(--gray-100);
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.attachments img {
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 5px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Buttons */
+.attachments .view-btn,
+.attachments .download-btn {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: var(--transition);
+}
+
+.attachments .view-btn {
+    background-color: var(--gray-700);
+    color: var(--white);
+}
+
+.attachments .view-btn:hover {
+    background-color: var(--primary-dark);
+}
+
+.attachments .download-btn {
+    background-color: var(--accent-color);
+    color: var(--white);
+}
+
+.attachments .download-btn:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Labels Styling */
+.label {
+    display: inline-block;
+    background-color: var(--primary-light);
+    color: var(--white);
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.9em;
+    margin-right: 5px;
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* Delete Button */
+.delete-btn {
+    background-color: #e74c3c;
+}
+
+.delete-btn:hover {
+    background-color: #c0392b;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .content {
+        width: 90%;
+        padding: 15px;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .attachments li {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .attachments img {
+        max-width: 100%;
+        height: auto;
+    }
+}

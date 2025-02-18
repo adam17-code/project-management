@@ -1,0 +1,134 @@
+/* Sidebar Styles */
+:root {
+    --primary-color: #2C3E50;
+    --primary-light: #34495E;
+    --white: #ffffff;
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    --transition: all 0.3s ease;
+}
+
+.container {
+  display: flex; /* Gunakan flexbox */
+}
+
+.sidebar {
+  width: 250px; /* Atur lebar sidebar */
+  height: 100vh; /* Biar sidebar penuh */
+  position: fixed; /* Biar tetap di tempat */
+  left: 0;
+  top: 0;
+  background-color: #2c3e50; /* Warna contoh */
+  color: white;
+  padding: 20px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.sidebar.hidden {
+  transform: translateX(-100%); /* Sembunyikan sidebar */
+}
+
+.main-content {
+  flex: 1; /* Biar menyesuaikan */
+  margin-left: 250px; /* Sesuai lebar sidebar */
+  padding: 20px;
+  transition: margin-left 0.3s ease-in-out;
+}
+
+.sidebar.hidden + .main-content {
+  margin-left: 0; /* Geser konten kalau sidebar disembunyikan */
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--primary-light);
+    margin-bottom: 1.5rem;
+}
+
+.sidebar-menu {
+    list-style: none;
+}
+
+.sidebar-menu li {
+    margin: 0.5rem 0;
+}
+
+.sidebar-menu a {
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    transition: var(--transition);
+    font-weight: 500;
+    gap: 0.75rem;
+}
+
+.sidebar-menu a:hover {
+    background-color: var(--primary-light);
+    transform: translateX(4px);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    margin-left: 1rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--primary-light);
+    display: none;
+}
+
+.dropdown.open .dropdown-menu {
+    display: block;
+    animation: slideDown 0.3s ease-out;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--primary-light);
+}
+
+/* Menu Toggle Buttons */
+.menu-toggle {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 60;
+    background-color: var(--primary-color);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+}
+
+.menu-close {
+    display: none;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    .menu-close {
+        display: block;
+    }
+}

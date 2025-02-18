@@ -1,0 +1,427 @@
+/* CSS Variables */
+:root {
+    --primary-color: #2C3E50;
+    --primary-light: #34495E;
+    --primary-dark: #243342;
+    --accent-color: #3498DB;
+    --white: #ffffff;
+    --gray-50: #f9fafb;
+    --gray-100: #f4f4f4;
+    --gray-200: #e5e7eb;
+    --gray-700: #374151;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+    --transition: all 0.3s ease;
+}
+
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--gray-100);
+    color: var(--gray-700);
+    line-height: 1.5;
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    width: 280px;
+    background-color: var(--primary-color);
+    color: var(--white);
+    height: 100vh;
+    padding: 1.5rem;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    overflow-y: auto;
+    transition: var(--transition);
+    z-index: 50;
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 5px;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--primary-light);
+    margin-bottom: 1.5rem;
+}
+
+.sidebar-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-header img {
+    max-width: 180px; /* Batasi lebar maksimum */
+    height: auto; /* Jaga aspek rasio */
+    display: block; /* Biar tidak ada space aneh */
+    margin: 0 auto; /* Pusatkan logo */
+}
+
+
+/* Menu Toggle Buttons */
+.menu-close,
+.menu-toggle {
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: var(--transition);
+}
+
+.menu-close:hover,
+.menu-toggle:hover {
+    background-color: var(--primary-light);
+}
+
+.menu-toggle {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 60;
+    background-color: var(--primary-color);
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    display: none;
+}
+
+/* Sidebar Menu */
+.sidebar-menu {
+    list-style: none;
+}
+
+/* Sembunyikan tombol menu-close di desktop */
+.menu-close {
+    display: none;
+}
+
+
+.sidebar-menu li {
+    margin: 0.5rem 0;
+}
+
+.sidebar-menu a {
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    transition: var(--transition);
+    font-weight: 500;
+    gap: 0.75rem;
+}
+
+.sidebar-menu a:hover {
+    background-color: var(--primary-light);
+    transform: translateX(4px);
+}
+
+
+
+/* Dropdown Menu */
+.dropdown-menu {
+    margin-left: 1rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--primary-light);
+    display: none;
+}
+
+.dropdown.open .dropdown-menu {
+    display: block;
+    animation: slideDown 0.3s ease-out;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--primary-light);
+    text-align: center;
+}
+
+/* Tombol Logout */
+.sidebar-footer a {
+    display: block;
+    background-color: #b23b3b;
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.sidebar-footer a:hover {
+    background-color: var(--primary-light);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+
+/* Main Content */
+.content {
+    flex-grow: 1;
+    margin-left: 280px;
+    padding: 2rem;
+    transition: var(--transition);
+}
+
+/* Dashboard Widgets */
+.dashboard-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.widget {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.widget ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.widget li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.widget li:last-child {
+    border-bottom: none;
+}
+
+.widget:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.widget-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.widget-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.widget-footer {
+    font-size: 0.875rem;
+    color: var(--gray-700);
+}
+
+.projects-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.project {
+    width: 150px;
+    text-align: center;
+}
+
+/* Grid untuk Project Progress */
+.dashboard-summary {
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+/* Styling untuk dashboard-widgets (Overdue, Recently Assigned, Comments) */
+.dashboard-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+/* Widget styling */
+.widget {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Project chart */
+.project-widget canvas {
+    display: block;
+    margin: auto;
+}
+
+
+.dashboard-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.widget {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.widget h3 {
+    margin: 0 0 10px;
+}
+
+.stats {
+    font-size: 20px;
+    font-weight: bold;
+    color: #3498db;
+}
+
+.btn-evaluate {
+    background: #e74c3c;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-evaluate:hover {
+    background: #c0392b;
+}
+
+
+
+
+/* Animations */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    .menu-close {
+        display: block;
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 1rem;
+        padding-top: 4rem;
+    }
+
+    .dashboard-widgets {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .widget:hover {
+        transform: none;
+    }
+
+    .projects-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+
+    .dashboard-widgets {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --primary-color: #1a2634;
+        --primary-light: #2c3e50;
+        --gray-100: #111827;
+        --gray-200: #1f2937;
+        --gray-700: #e5e7eb;
+        --white: #1f2937;
+    }
+
+    body {
+        color: #e5e7eb;
+    }
+
+    .widget {
+        background: #1f2937;
+        border-color: #374151;
+    }
+
+    .widget-title {
+        color: #e5e7eb;
+    }
+}
