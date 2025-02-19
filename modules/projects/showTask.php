@@ -19,6 +19,21 @@ if (!$task) {
     die("❌ Error: Task not found.");
 }
 
+// 🔹 Ambil label task dari `task_labels`
+$stmt = $pdo->prepare("
+    SELECT l.id, l.name 
+    FROM labels l
+    JOIN task_labels tl ON l.id = tl.label_id
+    WHERE tl.task_id = ?
+");
+$stmt->execute([$task_id]);
+$selected_labels = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// 🔹 Ambil semua label untuk dropdown
+$stmt = $pdo->query("SELECT id, name FROM labels ORDER BY name ASC");
+$all_labels = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
 // 🔹 Ambil komentar
 $stmt = $pdo->prepare("SELECT c.*, u.name AS user_name FROM comments c 
                        JOIN users u ON c.user_id = u.id 
@@ -31,15 +46,6 @@ $stmt = $pdo->prepare("SELECT * FROM attachments WHERE task_id = ?");
 $stmt->execute([$task_id]);
 $attachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// 🔹 Ambil label task
-$stmt = $pdo->prepare("
-    SELECT l.name 
-    FROM labels l
-    JOIN task_labels tl ON l.id = tl.label_id
-    WHERE tl.task_id = ?
-");
-$stmt->execute([$task_id]);
-$labels = $stmt->fetchAll(PDO::FETCH_COLUMN); // Ambil hanya nama label dalam array
 
 ?>
 
@@ -57,21 +63,61 @@ $labels = $stmt->fetchAll(PDO::FETCH_COLUMN); // Ambil hanya nama label dalam ar
 <?php include __DIR__ . "/../../includes/sidebar.php"; ?>
 
 <main class="content">
-    <h2><?= htmlspecialchars($task["name"]) ?></h2>
-    <p><?= nl2br(htmlspecialchars($task["description"])) ?></p>
-    <p><strong>Labels:</strong> 
-        <?php if (!empty($labels)): ?>
-            <?php foreach ($labels as $label): ?>
-                <span class="label"><?= htmlspecialchars($label) ?></span>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <em>No labels</em>
-        <?php endif; ?>
-    </p>
-    <p><strong>Assignee:</strong> <?= htmlspecialchars($task["assignee_name"] ?: "Unassigned") ?></p>
-    <p><strong>Status:</strong> <?= htmlspecialchars($task["status"]) ?></p>
-    <p><strong>Due Date:</strong> <?= htmlspecialchars($task["due_date"] ?: "No Due Date") ?></p>
+    <h2 id="task-name-text"><?= htmlspecialchars($task["name"]) ?></h2>
+    <input type="text" id="task-name-input" value="<?= htmlspecialchars($task["name"]) ?>" class="edit-mode" style="display: none;">
 
+    <p id="task-desc-text"><?= nl2br(htmlspecialchars($task["description"])) ?></p>
+    <textarea id="task-desc-input" class="edit-mode" style="display: none;"><?= htmlspecialchars($task["description"]) ?></textarea>
+
+    <p><strong>Label:</strong> 
+        <span id="task-label-text">
+            <?php if (!empty($selected_labels)): ?>
+                <?php foreach ($selected_labels as $label): ?>
+                    <span class="label"><?= htmlspecialchars($label["name"]) ?></span>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <em>No label</em>
+            <?php endif; ?>
+        </span>
+
+        <select id="task-label-input" class="edit-mode" style="display: none;">
+            <option value="">No label</option>
+            <?php foreach ($all_labels as $label): ?>
+                <option value="<?= $label["id"] ?>" 
+                    <?php if (in_array($label["id"], array_column($selected_labels, 'id'))) echo "selected"; ?>>
+                    <?= htmlspecialchars($label["name"]) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </p>
+
+    <p><strong>Assignee:</strong> <span id="task-assignee-text"><?= htmlspecialchars($task["assignee_name"] ?: "Unassigned") ?></span></p>
+    <select id="task-assignee-input" class="edit-mode" style="display: none;">
+        <option value="">Unassigned</option>
+        <?php
+        $stmt = $pdo->query("SELECT id, name FROM users ORDER BY name ASC");
+        while ($user = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $selected = ($user["id"] == $task["assigned_to"]) ? "selected" : "";
+            echo "<option value='{$user["id"]}' $selected>" . htmlspecialchars($user["name"]) . "</option>";
+        }
+        ?>
+    </select>
+
+    <p><strong>Status:</strong> <span id="task-status-text"><?= htmlspecialchars($task["status"]) ?></span></p>
+    <select id="task-status-input" class="edit-mode" style="display: none;">
+        <option value="To Do" <?= $task['status'] == "To Do" ? "selected" : "" ?>>To Do</option>
+        <option value="In Progress" <?= $task['status'] == "In Progress" ? "selected" : "" ?>>In Progress</option>
+        <option value="Completed" <?= $task['status'] == "Completed" ? "selected" : "" ?>>Completed</option>
+    </select>
+
+    <p><strong>Due Date:</strong> <span id="task-due-text"><?= htmlspecialchars($task["due_date"] ?: "No Due Date") ?></span></p>
+    <input type="date" id="task-due-input" value="<?= htmlspecialchars($task["due_date"]) ?>" class="edit-mode" style="display: none;">
+
+    <button id="edit-btn" data-task-id="<?= $task['id'] ?>">Edit</button>
+    <button id="save-btn" class="edit-mode" style="display: none;">Save</button>
+    <button id="cancel-btn" class="edit-mode" style="display: none;">Cancel</button>
+
+    <!-- 📂 Attachments Section -->
     <h3 class="attachments">Attachments</h3>
     <ul class="attachments">
         <?php if (!empty($attachments)): ?>
@@ -89,10 +135,11 @@ $labels = $stmt->fetchAll(PDO::FETCH_COLUMN); // Ambil hanya nama label dalam ar
                             <img src="../../<?= $file_path ?>" alt="<?= $file_name ?>">
                             <a href="../../<?= $file_path ?>" target="_blank" class="view-btn">View</a>
                         <?php endif; ?>
-                        
+
                         <a href="../../<?= $file_path ?>" download class="download-btn">
                             Download <?= $file_name ?>
                         </a>
+                        <button class="delete-attachment" data-attachment-id="<?= $file['id'] ?>">❌ Hapus</button>
                     </li>
                 <?php else: ?>
                     <li><em>File tidak tersedia</em></li>
@@ -103,26 +150,14 @@ $labels = $stmt->fetchAll(PDO::FETCH_COLUMN); // Ambil hanya nama label dalam ar
         <?php endif; ?>
     </ul>
 
-
-
-    <h3>Edit Task</h3>
-    <form action="actions.php" method="POST">
-        <input type="hidden" name="id" value="<?= $task['id'] ?>">
-        <label>Task Name</label>
-        <input type="text" name="name" value="<?= htmlspecialchars($task['name']) ?>" required>
-
-        <label>Description</label>
-        <textarea name="description"><?= htmlspecialchars($task['description']) ?></textarea>
-
-        <label>Status</label>
-        <select name="status">
-            <option value="To Do" <?= $task['status'] == "To Do" ? "selected" : "" ?>>To Do</option>
-            <option value="In Progress" <?= $task['status'] == "In Progress" ? "selected" : "" ?>>In Progress</option>
-            <option value="Completed" <?= $task['status'] == "Completed" ? "selected" : "" ?>>Completed</option>
-        </select>
-
-        <button type="submit" name="action" value="update_task">Update Task</button>
+    <!-- 📤 Upload Attachments -->
+    <h3>Upload More Attachments</h3>
+    <form id="uploadAttachmentForm" enctype="multipart/form-data">
+        <input type="hidden" name="task_id" value="<?= $task['id'] ?>"> <!-- ✅ Memastikan task_id dikirim -->
+        <input type="file" name="attachments[]" multiple>
+        <button type="submit">Upload</button>
     </form>
+
 
     <h3>Comments</h3>
     <ul>
@@ -137,10 +172,10 @@ $labels = $stmt->fetchAll(PDO::FETCH_COLUMN); // Ambil hanya nama label dalam ar
         <button type="submit">Submit</button>
     </form>
 
-
     <button onclick="deleteTask(<?= $task['id'] ?>)">Delete Task</button>
 </main>
 
+<script src="../../assets/js/sidebar.js"></script>
 <script src="../../assets/js/showtask2.js"></script>
 </body>
 </html>
