@@ -29,22 +29,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
     // Log data yang diterima
     error_log("Request Received: " . print_r($data, true));
+}
 
-
-    // add attachments
-    // if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_FILES["attachment"])) {
-    //     $upload_dir = __DIR__ . "/../../../uploads/tasks/";
-    //     $filename = time() . "_" . basename($_FILES["attachment"]["name"]);
-    //     $target_file = $upload_dir . $filename;
-
-    //     if (move_uploaded_file($_FILES["attachment"]["tmp_name"], $target_file)) {
-    //         echo json_encode(["success" => true, "filename" => $filename]);
-    //     } else {
-    //         echo json_encode(["success" => false, "message" => "Failed to upload file."]);
-    //     }
-    // } else {
-    //     echo json_encode(["success" => false, "message" => "No file received."]);
-    // }
 
     // --- Tambah Task Baru ---
 if ($action === "add") {
@@ -176,62 +162,85 @@ if ($action === "update") {
             die(json_encode(["success" => false, "message" => "Error: Data tidak lengkap."]));
         }
 
-        // 🔍 Ambil assigned_to lama sebelum update
-        $stmt = $pdo->prepare("SELECT assigned_to FROM tasks WHERE id = ?");
-        $stmt->execute([$data["id"]]);
-        $old_task = $stmt->fetch(PDO::FETCH_ASSOC);
-        $old_assigned_to = $old_task ? $old_task["assigned_to"] : null;
+        $task_id = (int) $data["id"];
+        $name = trim($data["name"]);
+        $description = trim($data["description"]);
+        $assigned_to = !empty($data["assigned_to"]) ? (int) $data["assigned_to"] : null;
+        $status = trim($data["status"]);
+        $due_date = !empty($data["due_date"]) ? $data["due_date"] : null;
+
+        // 🔍 Cek data sebelum update
+        error_log("🟡 Data yang akan diupdate: ID={$task_id}, Name={$name}, Desc={$description}, Assigned={$assigned_to}, Status={$status}, Due Date={$due_date}");
 
         // 🔹 Update Task
-        $stmt = $pdo->prepare("UPDATE tasks SET name = ?, description = ?, assigned_to = ?, status = ?, due_date = ?, updated_at = NOW() WHERE id = ?");
-        $result = $stmt->execute([
-            $data["name"],
-            $data["description"],
-            $data["assigned_to"],
-            $data["status"],
-            $data["due_date"],
-            $data["id"]
-        ]);
+        $stmt = $pdo->prepare("UPDATE tasks SET name=?, description=?, assigned_to=?, status=?, due_date=?, updated_at=NOW() WHERE id=?");
+        $stmt->execute([$name, $description, $assigned_to, $status, $due_date, $task_id]);
 
-        if ($result) {
-            error_log("✅ Task berhasil diperbarui: " . $data["id"]);
+        // 🔹 Cek apakah query berhasil mengupdate baris
+        if ($stmt->rowCount() === 0) {
+            error_log("⚠️ Tidak ada perubahan data dalam UPDATE.");
+        } else {
+            error_log("✅ Task berhasil diperbarui: " . $task_id);
+        }
 
-            // 🔹 Upload attachments jika ada
-            if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
-                $upload_dir = __DIR__ . "/../../../uploads/tasks/";
+        // 🔹 Update labels
+        if (isset($data["label_id"]) && is_numeric($data["label_id"])) {
+            $pdo->prepare("DELETE FROM task_labels WHERE task_id=?")->execute([$task_id]);
+            $stmt = $pdo->prepare("INSERT INTO task_labels (task_id, label_id) VALUES (?, ?)");
+            $stmt->execute([$task_id, $data["label_id"]]);
+        }
 
-                foreach ($_FILES['attachments']['name'] as $key => $file_name) {
-                    if (!empty($file_name)) {
-                        $filename = time() . "_" . basename($file_name);
-                        $target_file = $upload_dir . $filename;
+        // 🔹 Upload attachments jika ada
+        if (isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
+            $upload_dir = __DIR__ . "/../../../uploads/tasks/";
+            $existing_files = [];
 
-                        if (move_uploaded_file($_FILES['attachments']['tmp_name'][$key], $target_file)) {
-                            $db_path = "uploads/tasks/" . $filename;
-                            $stmt = $pdo->prepare("INSERT INTO attachments (task_id, file_path, created_at) VALUES (?, ?, NOW())");
-                            $stmt->execute([$data["id"], $db_path]);
-                            error_log("✅ Berhasil menyimpan attachment: $filename");
-                        } else {
-                            error_log("❌ Gagal mengunggah file: $file_name");
-                        }
+            // 🔹 Ambil semua file yang sudah ada untuk menghindari duplikasi
+            $stmt = $pdo->prepare("SELECT file_path FROM attachments WHERE task_id = ?");
+            $stmt->execute([$task_id]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $file) {
+                $existing_files[] = basename($file);
+            }
+
+            foreach ($_FILES['attachments']['name'] as $key => $file_name) {
+                if (!empty($file_name)) {
+                    $original_filename = basename($file_name);
+                    $filename = time() . "_" . $original_filename;
+                    $target_file = $upload_dir . $filename;
+
+                    // 🔍 Cek apakah file sudah ada sebelumnya
+                    if (in_array($original_filename, $existing_files)) {
+                        error_log("⚠️ File sudah ada, tidak perlu diupload lagi: $original_filename");
+                        continue; // Skip jika file duplikat
+                    }
+
+                    if (move_uploaded_file($_FILES['attachments']['tmp_name'][$key], $target_file)) {
+                        $db_path = "uploads/tasks/" . $filename;
+                        $stmt = $pdo->prepare("INSERT INTO attachments (task_id, file_path, created_at) VALUES (?, ?, NOW())");
+                        $stmt->execute([$task_id, $db_path]);
+                        error_log("✅ Berhasil menyimpan attachment: $filename");
+                    } else {
+                        error_log("❌ Gagal mengunggah file: $file_name");
                     }
                 }
             }
-
-            // 📧 Kirim email HANYA jika assignee berubah
-            if ($old_assigned_to !== $data["assigned_to"]) {
-                sendTaskEmail($pdo, $data["id"], "Task Updated");
-            }
-
-            echo json_encode(["success" => true, "message" => "Task updated successfully"]);
-        } else {
-            error_log("❌ Gagal memperbarui task.");
-            die(json_encode(["success" => false, "message" => "Task gagal diperbarui."]));
         }
+
+        // 📧 Kirim email HANYA jika assignee berubah
+        if (isset($old_assigned_to) && $old_assigned_to !== $data["assigned_to"]) {
+            sendTaskEmail($pdo, $task_id, "Task Updated");
+        }
+
+        // 🔹 Response JSON sukses
+        echo json_encode(["success" => true, "message" => "Task updated successfully"]);
+        exit; // Pastikan tidak ada output tambahan setelah JSON response
+
     } catch (Exception $e) {
         error_log("❌ Error: " . $e->getMessage());
         die(json_encode(["success" => false, "message" => "Gagal mengupdate task."]));
     }
 }
+
 
 
 
@@ -294,19 +303,81 @@ if ($action === "update") {
 }
 
 
-    // --- Upload File ke Task ---
-    if ($action === "upload_file" && isset($_FILES["file"])) {
-        $file = $_FILES["file"];
-        $filePath = "../../uploads/tasks/" . basename($file["name"]);
-        if (move_uploaded_file($file["tmp_name"], $filePath)) {
-            $stmt = $pdo->prepare("INSERT INTO task_files (task_id, file_path) VALUES (?, ?)");
-            $stmt->execute([$data["task_id"], $filePath]);
-            echo "File uploaded successfully";
-        } else {
-            echo "Error uploading file.";
+   // --- Upload File ke Task ---
+if ($action === "upload_attachment") {
+    try {
+        header("Content-Type: application/json"); // 🔹 Pastikan respons JSON
+        error_reporting(E_ALL);
+        ini_set("display_errors", 1);
+
+        if (!isset($_POST["task_id"]) || !is_numeric($_POST["task_id"])) {
+            die(json_encode(["success" => false, "message" => "❌ Error: Invalid task ID."]));
         }
+
+        $task_id = (int) $_POST["task_id"];
+        $upload_dir = __DIR__ . "/../../../uploads/tasks/";
+        $existing_files = [];
+
+        // 🔹 Cek apakah task ID valid di database
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tasks WHERE id = ?");
+        $stmt->execute([$task_id]);
+        if ($stmt->fetchColumn() == 0) {
+            die(json_encode(["success" => false, "message" => "❌ Error: Task not found."]));
+        }
+
+        // 🔹 Ambil file yang sudah ada untuk menghindari duplikasi
+        $stmt = $pdo->prepare("SELECT file_path FROM attachments WHERE task_id = ?");
+        $stmt->execute([$task_id]);
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $file) {
+            $existing_files[] = basename($file);
+        }
+
+        // 🔹 Proses Upload File
+        if (!isset($_FILES['attachments'])) {
+            die(json_encode(["success" => false, "message" => "❌ Tidak ada file yang diupload."]));
+        }
+
+        $uploaded_files = [];
+
+        foreach ($_FILES['attachments']['name'] as $key => $file_name) {
+            if (!empty($file_name)) {
+                $original_filename = basename($file_name);
+                $filename = time() . "_" . $original_filename;
+                $target_file = $upload_dir . $filename;
+
+                // 🔍 Cek apakah file sudah ada sebelumnya
+                if (in_array($original_filename, $existing_files)) {
+                    error_log("⚠️ File sudah ada, tidak diupload ulang: $original_filename");
+                    continue; // Skip jika duplikat
+                }
+
+                if (move_uploaded_file($_FILES['attachments']['tmp_name'][$key], $target_file)) {
+                    $db_path = "uploads/tasks/" . $filename;
+                    $stmt = $pdo->prepare("INSERT INTO attachments (task_id, file_path, created_at) VALUES (?, ?, NOW())");
+                    $stmt->execute([$task_id, $db_path]);
+                    error_log("✅ Berhasil menyimpan attachment: $filename");
+                    $uploaded_files[] = $filename;
+                } else {
+                    error_log("❌ Gagal mengunggah file: $file_name");
+                }
+            }
+        }
+
+        if (empty($uploaded_files)) {
+            die(json_encode(["success" => false, "message" => "❌ Tidak ada file baru yang berhasil diupload."]));
+        }
+
+        echo json_encode(["success" => true, "message" => "✅ Berhasil mengupload file.", "files" => $uploaded_files]);
+        exit;
+
+    } catch (Exception $e) {
+        error_log("❌ Error Upload Attachment: " . $e->getMessage());
+        die(json_encode(["success" => false, "message" => "❌ Gagal mengupload file."]));
     }
 }
+
+
+
 
 // Fungsi Kirim Email ke Assignee
 function sendTaskEmail($pdo, $task_id, $subject) {
